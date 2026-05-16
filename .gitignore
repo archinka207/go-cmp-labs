@@ -1,0 +1,78 @@
+# ==========================================
+# .gitignore combined: Word, Go, C++
+# ==========================================
+
+# --- Microsoft Word / Office (Temp Files) ---
+# Временные файлы, создаваемые Word при открытии документа
+~$*
+# Временные файлы общего назначения
+*.tmp
+# Автосохранения/Backup
+Backup of *.doc*
+*.docx
+# Файлы блокировки (macOS/Linux)
+._*
+
+# --- Go ---
+# Исполнимые файлы
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+# Тестовые бинарники
+*.test
+# Профили покрытия
+*.out
+*.coverprofile
+coverage.*
+# Зависимости (рекомендуется)
+vendor/
+# Файлы рабочего пространства (Go 1.18+)
+go.work
+go.work.sum
+
+# --- C++ ---
+# Объектные файлы
+*.o
+*.obj
+*.lo
+*.slo
+# Статические библиотеки
+*.a
+*.lib
+# Динамические библиотеки
+*.so
+*.dylib
+*.dll
+# Исполнимые файлы
+*.out
+*.app
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+# Другие IDE/Build
+build/
+Build/
+build-*/
+ipch/
+*.VC.db
+*.opendb
+*.opensdf
+*.sdf
+*.aps
+
+# --- Общие / IDE / ОС ---
+# VS Code
+.vscode/
+# JetBrains (CLion/GoLand)
+.idea/
+# macOS
+.DS_Store
+# Linux/Windows
+Thumbs.db
+*.swp
