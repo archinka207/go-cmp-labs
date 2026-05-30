@@ -25,6 +25,7 @@ cout << arr[i] << "(чёт) ";
 cout << arr[i] << "(нечёт) ";
 }
 }
+
 cout << endl;
 }
 int main() {
