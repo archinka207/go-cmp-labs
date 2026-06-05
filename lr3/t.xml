@@ -1,0 +1,111 @@
+<mxfile>
+  <diagram name="Level 2 - Integrity Control" id="level2_integrity">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        
+        <!-- Внешние сущности для 2-го уровня -->
+        <mxCell id="user" value="Пользователь" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="90" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="os" value="ОС Windows" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="760" y="320" width="90" height="50" as="geometry"/>
+        </mxCell>
+        
+        <!-- Хранилище D3 (эталонных КС) -->
+        <mxCell id="store3" value="D3&#xa;База эталонных КС" style="shape=datastore;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="680" y="600" width="100" height="60" as="geometry"/>
+        </mxCell>
+        <!-- Хранилище D5 (журнал событий) -->
+        <mxCell id="store5" value="D5&#xa;Журнал событий" style="shape=datastore;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="100" height="60" as="geometry"/>
+        </mxCell>
+        
+        <!-- Процессы детализации контроля целостности -->
+        <mxCell id="process31" value="3.1 Сканирование&#xa;объектов контроля" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="180" y="160" width="150" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="process32" value="3.2 Вычисление&#xa;текущих КС" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="380" y="160" width="150" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="process33" value="3.3 Сравнение с&#xa;эталонными КС" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="process34" value="3.4 Фиксация нарушений&#xa;целостности" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="380" y="480" width="150" height="60" as="geometry"/>
+        </mxCell>
+        
+        <!-- Потоки данных -->
+        <mxCell id="flow_u_p31" value="События запуска/работа" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="user" target="process31">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="130" y="345" as="sourcePoint"/>
+            <mxPoint x="180" y="345" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow_os_p31" value="Объекты ОС: системные файлы, реестр" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="os" target="process31">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="760" y="335" as="sourcePoint"/>
+            <mxPoint x="330" y="170" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="720" y="170"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow_p31_p32" value="Список объектов" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="process31" target="process32">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="330" y="190" as="sourcePoint"/>
+            <mxPoint x="380" y="190" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow_p32_p33" value="Текущие значения КС" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="process32" target="process33">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="530" y="190" as="sourcePoint"/>
+            <mxPoint x="580" y="190" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow_store3_p33" value="Эталонные КС" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="store3" target="process33">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="730" y="600" as="sourcePoint"/>
+            <mxPoint x="650" y="220" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="720" y="400"/>
+              <mxPoint x="650" y="400"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow_p33_p34" value="Результат сравнения (совпало/не совпало)" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="process33" target="process34">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="650" y="220" as="sourcePoint"/>
+            <mxPoint x="530" y="480" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="650" y="400"/>
+              <mxPoint x="455" y="400"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow_p34_store5" value="Запись инцидента" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="process34" target="store5">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="455" y="540" as="sourcePoint"/>
+            <mxPoint x="140" y="630" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="300" y="600"/>
+              <mxPoint x="140" y="600"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flow_p34_os" value="Принудительное блокирование доступа" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1" source="process34" target="os">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <mxPoint x="530" y="510" as="sourcePoint"/>
+            <mxPoint x="760" y="345" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="680" y="510"/>
+              <mxPoint x="760" y="510"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
