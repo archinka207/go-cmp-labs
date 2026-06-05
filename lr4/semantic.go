@@ -7,7 +7,7 @@ import (
 // ---------- Таблица символов ----------
 type Symbol struct {
 	Name        string
-	Type        string
+	Type        string // Тип переменной или тип возвращаемого значения функции
 	Declared    bool
 	Initialized bool
 	Scope       string
@@ -15,6 +15,7 @@ type Symbol struct {
 	IsArray     bool
 	ArraySize   int
 	IsFunction  bool
+	ParamTypes  []string // Список типов параметров (заполняется только для функций)
 }
 
 type SymbolTable struct {
@@ -48,7 +49,7 @@ func (st *SymbolTable) Define(name, typ string, line int, initialized, isArray b
 	return nil
 }
 
-func (st *SymbolTable) DefineFunction(name, typ string) {
+func (st *SymbolTable) DefineFunction(name, typ string, paramTypes []string) {
 	st.symbols[name] = &Symbol{
 		Name:        name,
 		Type:        typ,
@@ -56,6 +57,7 @@ func (st *SymbolTable) DefineFunction(name, typ string) {
 		Initialized: true,
 		Scope:       st.scope,
 		IsFunction:  true,
+		ParamTypes:  paramTypes,
 	}
 }
 
@@ -135,6 +137,10 @@ func (sa *SemanticAnalyzer) generateExpr(expr ExprNode) (operand string, typ str
 		}
 		if !sym.Initialized && !sym.IsArray && !sym.IsFunction {
 			return "", "", fmt.Errorf("использование неинициализированной переменной '%s'", e.Name)
+		}
+		// Изменение: если это массив, его тип при передаче как аргумента определяется как "int[]"
+		if sym.IsArray {
+			return e.Name, sym.Type + "[]", nil
 		}
 		return e.Name, sym.Type, nil
 
@@ -240,14 +246,30 @@ func (sa *SemanticAnalyzer) generateExpr(expr ExprNode) (operand string, typ str
 		if !ok {
 			return "", "", fmt.Errorf("функция '%s' не объявлена", funcId.Name)
 		}
+		if !sym.IsFunction {
+			return "", "", fmt.Errorf("'%s' не является функцией", funcId.Name)
+		}
+
+		expectedCount := len(sym.ParamTypes)
+		actualCount := len(e.Args)
+		if expectedCount != actualCount {
+			return "", "", fmt.Errorf("функция '%s' ожидает %d аргументов, получено %d", funcId.Name, expectedCount, actualCount)
+		}
+
 		var args []string
-		for _, arg := range e.Args {
-			op, _, err := sa.generateExpr(arg)
+		for idx, arg := range e.Args {
+			op, typ, err := sa.generateExpr(arg)
 			if err != nil {
 				return "", "", err
 			}
+
+			expectedType := sym.ParamTypes[idx]
+			if expectedType != typ {
+				return "", "", fmt.Errorf("аргумент %d при вызове '%s' имеет неверный тип: ожидается %s, получено %s", idx+1, funcId.Name, expectedType, typ)
+			}
 			args = append(args, op)
 		}
+
 		argStr := ""
 		for i, a := range args {
 			if i > 0 {
@@ -272,9 +294,17 @@ func (sa *SemanticAnalyzer) generateExpr(expr ExprNode) (operand string, typ str
 
 // ---------- Обход AST ----------
 func (sa *SemanticAnalyzer) VisitProgram(prog *ProgramNode) {
-	// Первый проход: регистрируем функции
+	// Первый проход: регистрируем функции вместе с типами их параметров
 	for _, fn := range prog.Functions {
-		sa.globalTable.DefineFunction(fn.Name, fn.ReturnType)
+		var paramTypes []string
+		for _, p := range fn.Params {
+			t := p.Type
+			if p.IsArray {
+				t += "[]"
+			}
+			paramTypes = append(paramTypes, t)
+		}
+		sa.globalTable.DefineFunction(fn.Name, fn.ReturnType, paramTypes)
 	}
 	// Второй проход: анализируем тела
 	for _, fn := range prog.Functions {
